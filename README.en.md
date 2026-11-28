@@ -8,10 +8,12 @@ DM-32 / DM-32UV). The firmware has English only; the other languages are here, k
 
 1. Download this repository (Code → Download ZIP) and unzip it.
 2. In the OpenDMR CPS, connect the radio, open the Languages page, Choose folder: the unzipped `languages` folder.
-3. Tick the languages wanted and Write to the radio (Chinese with its font about 2 minutes).
+3. Tick the languages wanted and Write to the radio (Chinese with its font about 3 minutes).
 4. Choose one on the radio in Options → Language (the row is called Language in every language).
 
 Write `cjk.bin` even for an English interface: Han characters in channel and contact names need it.
+
+Today's `cjk.bin` (3.75 MB, with the 24 px names of dual watch) needs a firmware and CPS after 0.10.1: an older firmware's font area is too small, update the firmware first.
 
 ## Files
 
