@@ -1,90 +1,93 @@
 # Guía de instalación de OpenDMR
 
-Reemplazar el firmware de fábrica del **Baofeng DM-32 / DM-32UV** con OpenDMR, actualizarlo posteriormente y volver al firmware original. English: [installation.en.md](https://github.com/va3bpf/OpenDMR/blob/main/docs/installation.en.md) | 中文：[installation.md](https://github.com/va3bpf/OpenDMR/blob/main/docs/installation.md). Uso del radio tras la instalación: [manual de usuario](manual.es.md).
+Sustituye el firmware original del **Baofeng DM-32 / DM-32UV** por OpenDMR, actualízalo más adelante y vuelve al firmware original. English: [installation.en.md](https://github.com/va3bpf/OpenDMR/blob/main/docs/installation.en.md) | 中文：[installation.md](https://github.com/va3bpf/OpenDMR/blob/main/docs/installation.md).
+Para usarlo una vez instalado, consulta el [manual de usuario](manual.es.md).
 
-> ⚠️ **Flashear el firmware conlleva riesgos. Lo haces bajo tu propia responsabilidad.**  
-> **El primer paso obligatorio es la copia de seguridad (backup)**: la memoria flash de datos contiene **la calibración única de transmisión y recepción de este radio en particular**, la cual no puede recuperarse desde otro equipo.  
-> Con una copia de seguridad todo se puede restaurar, incluso tras una escritura fallida: el chip cuenta con un bootloader en memoria ROM, por lo que una memoria de programa dañada siempre puede volver a escribirse.
+> ⚠️ **Flashear conlleva riesgo de dejar el radio inutilizado; lo haces bajo tu propia responsabilidad.**
+> **El primer paso debe ser la copia de seguridad**: la memoria flash de datos contiene **los datos de calibración de transmisión y recepción propios de este radio**, que no se pueden recuperar de otro equipo.
+> Con la copia de seguridad hecha, todo se puede restaurar por completo incluso si la escritura falla: el chip tiene un bootloader grabado en ROM, así que una memoria flash de programa dañada siempre se puede volver a escribir.
 
 ## Contenido
 
-1. [Requisitos](#1-requisitos)
-2. [Copia de seguridad (Obligatorio)](#2-copia-de-seguridad-obligatorio)
-3. [Escribir el firmware](#3-escribir-el-firmware)
-4. [Primer encendido](#4-primer-encendido)
-5. [Escribir el codeplug](#5-escribir-el-codeplug)
-6. [Actualizaciones](#6-actualizaciones)
-7. [Volver al firmware de fábrica](#7-volver-al-firmware-de-fábrica)
-8. [Solución de problemas](#8-solución-de-problemas)
+1. [Preparación](#1-preparación)
+2. [Copia de seguridad (obligatoria)](#2-copia-de-seguridad-obligatoria)
+3. [Escritura del firmware](#3-escritura-del-firmware)
+4. [Primer arranque](#4-primer-arranque)
+5. [Escritura del codeplug](#5-escritura-del-codeplug)
+6. [Actualización](#6-actualización)
+7. [Volver al firmware original](#7-volver-al-firmware-original)
+8. [Preguntas frecuentes](#8-preguntas-frecuentes)
 
 ---
 
-## 1. Requisitos
+## 1. Preparación
 
-### El paquete de lanzamiento (Release)
+### El paquete de lanzamiento
 
-Descarga **`OpenDMR-<versión>.zip`** desde la página de Releases y descomprímelo en una carpeta (ejecuta todos los comandos descritos a continuación dentro de dicha carpeta). Contiene:
+Descarga **`OpenDMR-<versión>.zip`** de la página de versiones (Releases) y descomprímelo en una carpeta (todos los comandos siguientes se ejecutan en esa carpeta). Contiene:
 
 | Archivo | Para qué sirve |
 |---|---|
-| `opendmr.bin` | El firmware principal |
-| `opendmr_BFUV32.bin` | El mismo firmware con la cabecera requerida por el modo de actualización de fábrica (solo para casos especiales, ver [7](#7-volver-al-firmware-de-fábrica)) |
-| `tools/backup/dm32_dump.py`, `tools/backup/dumper/dumper.bin` | Herramienta de volcado / escritura (a través del bootloader del chip) |
-| `tools/fonts/ttf/RobotoCondensed-VF.ttf` | Fuente tipográfica utilizada por dicha herramienta para mostrar texto en la pantalla del radio |
-| `tools/debug/fw_update.py`, `tools/debug/updater/updater.bin` | Actualizaciones posteriores (mientras el radio ya ejecuta OpenDMR) |
-| `tools/debug/pin_wipe.py` | Borra un PIN de encendido o bloqueo olvidado (con el radio apagado, ejecutar y encender antes de 30 s; mantiene el codeplug y los ajustes) |
-| `tools/ids/id_db.py` | Compila y escribe la base de datos de IDs de DMR con ubicaciones (manual de usuario, sección 13) |
+| `opendmr.bin` | El firmware |
+| `opendmr_BFUV32.bin` | El mismo firmware, con la cabecera del modo de actualización original (solo para casos especiales como [7](#7-volver-al-firmware-original)) |
+| `tools/backup/dm32_dump.py`, `tools/backup/dumper/dumper.bin` | Herramienta de copia de seguridad / escritura (a través del bootloader del chip) |
+| `tools/fonts/ttf/RobotoCondensed-VF.ttf` | La fuente que usa esa herramienta para mostrar texto en la pantalla del radio |
+| `tools/debug/fw_update.py`, `tools/debug/updater/updater.bin` | Para las actualizaciones habituales (mientras el radio ejecuta OpenDMR) |
+| `tools/debug/pin_wipe.py` | Borra un PIN de encendido / bloqueo olvidado (radio apagado, ejecuta y enciéndelo en 30 s; se conservan el codeplug y los ajustes) |
+| `tools/ids/id_db.py` | Genera y escribe la base de datos de IDs de DMR con ubicaciones (manual de usuario, sección 13) |
+| `tools/common/cable_speed.py` | Ajuste de velocidad del cable de programación (`--baud`) compartido por las herramientas anteriores |
 | `docs/manual.md`, `docs/manual.en.md`, `docs/manual.es.md`, `docs/manual/` | Manual de usuario |
-| `opendmr-cps.html` | Nuestro software de gestión de codeplug (OpenDMR CPS): abrir con doble clic en Chrome o Edge; ver [5](#5-escribir-el-codeplug) |
-| `docs/installation.md`, `docs/installation.en.md`, `docs/installation.es.md`, `README.md`, `README.en.md` | Esta guía de instalación y el archivo léame del proyecto |
+| `opendmr-cps.html` | Nuestro software de programación (OpenDMR CPS): abre con doble clic en Chrome / Edge; consulta [5](#5-escritura-del-codeplug) |
+| `docs/installation.md`, `docs/installation.en.md`, `README.md`, `README.en.md`, `README.es.md` | Esta guía y la descripción del proyecto |
 | `licences/` | Licencias OFL de las fuentes (Roboto Condensed, Noto Sans SC) |
-| `VERSION.txt` | Versión, commit de git y fecha/hora de empaquetado |
+| `VERSION.txt` | Versión, commit de git y fecha de empaquetado |
 
-Un archivo adicional, **`SHA256SUMS.txt`**, contiene las sumas de verificación criptográficas (puedes verificarlo con `certutil -hashfile OpenDMR-<versión>.zip SHA256` en Windows o `shasum -a 256` en Mac/Linux).
+Otro archivo adjunto, **`SHA256SUMS.txt`**, contiene los valores de verificación; puedes comprobarlos con `certutil -hashfile OpenDMR-<versión>.zip SHA256`.
 
-Para gestionar el codeplug, puedes usar **OpenDMR CPS** (`opendmr-cps.html` dentro del archivo comprimido o descargado de la página de Releases) o el **OpenGD77 CPS** (no incluido en la descarga: descargable desde <https://www.opengd77.com/>, en una versión compatible con DM32/UV008; probado con E2026.07.13.01). Consulta la sección [5](#5-escribir-el-codeplug).
+Para el codeplug puedes usar el **OpenDMR CPS** incluido en el paquete (`opendmr-cps.html`, también disponible por separado en la página de versiones) o el **OpenGD77 CPS**
+(que no está en el paquete: descárgalo tú mismo de <https://www.opengd77.com/>, en una versión compatible con DM32/UV008; probada con E2026.07.13.01). Consulta
+[5](#5-escritura-del-codeplug).
 
-### Computadora
+### Ordenador
 
-- Windows 10 / 11, macOS o Linux.
-- **Python 3** (<https://www.python.org/downloads/>; en Windows asegúrate de marcar "Add python.exe to PATH" en el instalador). Luego, en una terminal o PowerShell:
+- Windows 10 / 11.
+- **Python 3** (<https://www.python.org/downloads/>; marca «Add python.exe to PATH» durante la instalación) y, a continuación, en PowerShell:
 
   ```powershell
   py -m pip install pyserial pillow
   ```
-  *(En macOS/Linux: `python3 -m pip install pyserial pillow`)*
 
-  *(pillow es opcional: con él instalado, la pantalla del radio muestra texto explicativo además de la barra de progreso).*
+  (pillow es opcional; con él instalado, la pantalla del radio muestra también texto explicativo.)
 
 ### Cable de programación
 
-- El cable con chip CH340 incluido habitualmente con el radio funciona; un cable con chip FTDI (por ejemplo, BTECH PC03) es más estable y fiable.
-- Al conectarlo, el Administrador de dispositivos de Windows → Puertos (COM y LPT) indicará su puerto COM (los comandos siguientes asumen `COM6`: cámbialo por el tuyo, o `/dev/cu.usbserial-...` en Mac/Linux). Instala el controlador CH340 si el sistema no lo reconoce.
-- Conecta el conector firmemente hasta el fondo: la toma del DM-32 es bastante ajustada y, si no entra completamente, la comunicación fallará.
+- Sirve el cable CH340 original del radio; un cable con chip FTDI (por ejemplo, BTECH PC03) es más fiable.
+- Al conectarlo, comprueba en «Administrador de dispositivos → Puertos (COM y LPT)» qué puerto COM le corresponde (los comandos siguientes usan `COM6`: cámbialo por el tuyo). Si el CH340 no tiene controlador, instálalo.
+- Introduce el conector hasta el fondo: la toma de programación del DM-32 es muy ajustada y, si no entra por completo, la comunicación falla.
 
 ### Batería
 
-Carga la batería completamente antes de comenzar. El proceso completo (principalmente la copia de seguridad) toma alrededor de 40 minutos.
+Cárgala por completo antes de empezar. Todo el proceso (principalmente la copia de seguridad) tarda unos 40 minutos.
 
 ---
 
-## 2. Copia de seguridad (Obligatorio)
+## 2. Copia de seguridad (obligatoria)
 
-El DM-32 posee dos chips de memoria flash:
+El DM-32 tiene dos chips de memoria flash:
 
-| Chip | Contenido | Tiempo de volcado |
+| Chip | Contenido | Tiempo de copia |
 |---|---|---|
-| Flash de programa (25Q08 o 25Q16, 1 – 2 MB) | Bootloader y firmware de fábrica | Alrededor de 1 minuto |
-| Flash de datos (25Q128, 16 MB) | Codeplug original, fuentes, mensajes de voz y **calibración** | Alrededor de 13 minutos |
+| Memoria flash de programa (25Q08 o 25Q16, 1 ~ 2 MB) | Bootloader, firmware original | aprox. 1 minuto |
+| Memoria flash de datos (25Q128, 16 MB) | Codeplug original, fuentes, voz, **calibración** | aprox. 13 minutos |
 
-**Lee cada chip dos veces**: solo dos lecturas 100% idénticas garantizan un respaldo seguro.
+**Lee cada chip dos veces**; solo dos lecturas idénticas constituyen una copia de seguridad fiable.
 
-Cada lectura se realiza con el mismo procedimiento:
+Cada ejecución sigue los mismos pasos:
 
 1. **Apaga el radio** y conecta el cable de programación;
-2. Ejecuta el comando; la terminal indicará `switch the radio on now (within 30 s)`;
-3. **Enciende el radio antes de que pasen 30 s, sin pulsar ninguna tecla.** Es normal que la pantalla se quede en negro o muestre una barra de progreso y que el LED quede apagado;
-4. Espera a que el comando termine (mostrará los bytes y segundos transcurridos), y **apaga el radio** antes de la siguiente ejecución.
+2. Ejecuta el comando; aparece `switch the radio on now (within 30 s)`;
+3. **Enciende el radio en un plazo de 30 s, sin pulsar ninguna tecla.** Es normal que la pantalla esté en negro o muestre el progreso y que el indicador luminoso esté apagado;
+4. Espera a que termine el comando (muestra los bytes y los segundos) y **apaga el radio** antes de continuar con el siguiente.
 
 ```powershell
 mkdir backup
@@ -94,159 +97,144 @@ py -u tools\backup\dm32_dump.py COM6 data    backup\data-1.bin
 py -u tools\backup\dm32_dump.py COM6 data    backup\data-2.bin
 ```
 
-Compara los dos volcados de cada memoria:
+Comprueba si las dos lecturas son iguales:
 
-En Windows:
 ```powershell
 fc.exe /b backup\program-1.bin backup\program-2.bin
 fc.exe /b backup\data-1.bin backup\data-2.bin
 ```
 
-En macOS / Linux:
-```bash
-cmp backup/program-1.bin backup/program-2.bin
-cmp backup/data-1.bin backup/data-2.bin
-```
+Ambas deben mostrar **«No se encontraron diferencias»** (FC: no differences encountered). Si no es así, vuelve a leer hasta obtener dos copias iguales.
 
-Ambos comandos deben reportar que **no se encontraron diferencias**. Si hubiera diferencias, repite la lectura hasta obtener dos archivos idénticos.
-
-Guarda la carpeta `backup` en un lugar seguro (nube, memoria USB) y **etiquétala con el número de serie de tu radio**: cada copia de seguridad es exclusiva e intransferible de ese equipo.
+Copia la carpeta `backup` a otro lugar (nube, memoria USB), guárdala bien y **anota en ella el número de serie de este radio**: la copia de seguridad de cada radio solo sirve para ese radio.
 
 ---
 
-## 3. Escribir el firmware
+## 3. Escritura del firmware
 
-El proceso es idéntico al de la copia de seguridad: radio apagado, ejecutar comando, encender antes de 30 segundos, sin tocar ninguna tecla. El parámetro `--write` escribe únicamente los sectores de 4 KB que difieren del archivo, los verifica releyéndolos y realiza una comprobación final completa.
+Igual que para la copia de seguridad: apaga el radio, ejecuta el comando, enciéndelo en 30 s sin pulsar ninguna tecla. `--write` solo escribe los sectores de 4 KB que difieren del archivo, verifica cada uno releyéndolo y al final vuelve a compararlo todo.
 
 ```powershell
 py -u tools\backup\dm32_dump.py COM6 program opendmr.bin --write --start 0xC000
 ```
 
-*(El bootloader, por debajo de `0xC000`, nunca se sobreescribe).* Debe finalizar indicando `... sectors written, all ... the same as the file`. Apaga el radio.
+(Por debajo de `0xC000` está el bootloader, que no se toca.) Al terminar debe aparecer `... sectors written, all ... the same as the file`. Apaga el radio.
 
 ---
 
-## 4. Primer encendido
+## 4. Primer arranque
 
-Al encender el radio, iniciará en la pantalla principal de canal. Como aún no tiene ajustes personalizados, utilizará los valores por defecto; el codeplug estará vacío hasta que lo grabes en el siguiente paso.
+El radio arranca directamente en la pantalla de canal. En el primer arranque no hay ajustes, así que el firmware usa los valores por defecto; el codeplug está vacío y se escribe en el siguiente paso con el CPS.
 
-Recomendaciones iniciales:
+Se recomienda hacer primero lo siguiente:
 
-- **Idioma**: mantén pulsada la tecla de menú (la tecla izquierda debajo de la pantalla) para entrar al menú principal → Options (Opciones) → Language (Idioma); pulsa la tecla de menú para alternar entre **Español** / English / 中文;
-- **Tu ID de DMR**: Opciones → Opciones generales → ID usuario DMR (o configúralo desde el CPS);
-- **Fecha y hora**: Menú principal → Info radio → Hora / Fecha (si el GPS obtiene fijación, el reloj se sincroniza automáticamente; ver sección "GPS" en el manual).
+- **Idioma**: mantén pulsada la tecla de menú (la izquierda bajo la pantalla) para abrir el menú principal → Opciones → Idioma; pulsa la tecla de menú para alternar entre 中文 / English;
+- **Tu ID de DMR**: Opciones → Ajustes generales → ID propio (también se puede configurar en el CPS);
+- **Hora y fecha**: menú principal → Información del radio → Hora / Fecha (con fijación del GPS se ajustan automáticamente; consulta «GPS» en el manual de usuario).
 
-Para conocer las teclas y pantallas en detalle, consulta el [manual de usuario](manual.es.md).
+Las teclas y las distintas pantallas están en el [manual de usuario](manual.es.md).
 
 ---
 
-## 5. Escribir el codeplug
+## 5. Escritura del codeplug
 
-Puedes utilizar cualquiera de los dos programas; el formato de codeplug es compatible, por lo que pueden alternarse:
+Ambos programas sirven; el formato del codeplug es el mismo, así que se pueden usar indistintamente:
 
-| Característica | OpenDMR CPS (`opendmr-cps.html` en la descarga) | OpenGD77 CPS |
+| | OpenDMR CPS (`opendmr-cps.html` en el paquete) | OpenGD77 CPS |
 |---|---|---|
-| Instalación | Ninguna: abrir con doble clic en Chrome / Edge | Instalador para Windows |
-| Nombres en chino | Editables, escritos en GB2312, mostrados en el radio | No probado |
-| Canales P25 y NAC, AM / USB / LSB | Editables nativamente | P25 se muestra como DMR, AM/SSB como analógico: se pierden al editar |
-| Ajustes del radio (potencias, brillo, ganancia de micro, etc.) | Se leen y escriben directamente | No se leen ni se escriben |
-| Base de datos de DMR ID (nombres de corresponsales) | Próximamente | Compatible |
+| Instalación | No requiere instalación: abre con doble clic en Chrome / Edge | Programa para Windows |
+| Nombres en chino | Se pueden introducir (se escriben en GB2312 y se muestran correctamente en el radio) | Sin probar |
+| Canales P25 y NAC, AM / USB / LSB | Se pueden editar | P25 aparece como DMR, AM etc. como analógico; al editar se pierden |
+| Ajustes del radio (niveles de potencia, retroiluminación, ganancia del micrófono, etc.) | Se leen y se escriben | No se leen ni se escriben |
+| Base de datos de IDs de DMR (muestra el nombre de quien llama) | Aún no se puede escribir | Se puede escribir |
 
 **OpenDMR CPS**:
 
-1. Abre `opendmr-cps.html` en Google Chrome o Microsoft Edge;
-2. Enciende el radio en **modo normal** (ejecutando OpenDMR), conecta el cable, pulsa "Conectar" y selecciona el puerto serie correspondiente;
-3. "Leer radio" → realiza tus modificaciones → "Escribir radio"; el equipo se reiniciará automáticamente al terminar. Haz clic en "Guardar archivo" antes para conservar una copia de seguridad.
+1. Abre `opendmr-cps.html` con Chrome o Edge;
+2. Enciende el radio **con normalidad** (ejecutando OpenDMR), conecta el cable de programación, haz clic en «Conectar al radio» y elige el puerto serie del cable;
+3. «Leer del radio» → edita → «Escribir en el radio»; al terminar, el radio se reinicia automáticamente. Antes de escribir puedes usar «Guardar archivo» para hacer una copia de seguridad.
 
 **OpenGD77 CPS**:
 
-1. Descarga el OpenGD77 CPS desde <https://www.opengd77.com/> (versión con soporte DM32/UV008; probado con E2026.07.13.01) e instálalo;
-2. Inicia el OpenGD77 CPS y selecciona en modelo de radio: **Radio type DM32/UV008**;
-3. Enciende el radio en **modo normal** y conecta el cable;
-4. Primero haz **Leer codeplug**, edita los canales, zonas, contactos, listas de TG, y luego selecciona **Escribir codeplug**.
+1. Descarga el OpenGD77 CPS de <https://www.opengd77.com/> (una versión compatible con DM32/UV008; probada con E2026.07.13.01) e instálalo;
+2. Abre el OpenGD77 CPS y selecciona **Radio type DM32/UV008**;
+3. Enciende el radio **con normalidad** (ejecutando OpenDMR) y conecta el cable de programación;
+4. Primero haz un **Read codeplug**, edita los canales, zonas, contactos, listas de TG, etc. y después haz un **Write codeplug**.
 
-Durante la lectura o escritura, la pantalla del radio indicará la sección y el porcentaje completado: no desconectes el cable durante el proceso.
+Durante la lectura o la escritura, la pantalla del radio muestra qué parte se está leyendo o escribiendo y el progreso; no desconectes el cable.
 
-- El CPS oficial de fábrica y sus archivos de codeplug **no son compatibles**: es necesario recrear el codeplug.
-- OpenGD77 CPS también permite cargar la base de datos de IDs de DMR (nombres de radioaficionados) y los elementos orbitales de satélites; sin embargo, no gestiona los ajustes internos del radio: modifícalos directamente desde el menú del equipo o mediante OpenDMR CPS.
-
----
-
-### Idiomas de la interfaz
-
-El firmware solo trae inglés. Los demás idiomas (español, chino, ...) y la fuente china `cjk.bin` los mantienen sus
-traductores en [opendmr-languages](https://github.com/va3bpf/opendmr-languages): descárgalo (Code -> Download ZIP) y descomprímelo. En OpenDMR CPS
-conecta el radio, abre la página Idiomas y pulsa Elegir carpeta: su carpeta `languages`. Marca los idiomas que
-quieras; pulsa Escribir en la radio (el chino con su fuente tarda unos 2 minutos). Después elígelo en Opciones -> Language del radio. Conviene
-escribir el chino aunque uses otro idioma: los caracteres chinos de los nombres de canales y contactos necesitan su
-fuente.
+- El CPS original y los archivos de codeplug originales **no se pueden usar**: hay que rehacer el codeplug.
+- El OpenGD77 CPS también puede escribir la base de datos de IDs de DMR (muestra el nombre de quien llama) y los elementos orbitales de los satélites de aficionados; no lee ni escribe los ajustes del radio: cámbialos en el menú del radio
+  o con el OpenDMR CPS.
 
 ---
 
-## 6. Actualizaciones
+### Idioma de la interfaz
 
-Una vez que OpenDMR ya está instalado en el equipo, actualizar a una nueva versión no requiere ciclos de apagado ni tiempos de espera estrictos: enciende el radio de forma normal, conecta el cable y ejecuta:
+El firmware solo trae inglés. Los demás idiomas (chino, español, etc.) y la fuente china `cjk.bin` los mantienen sus traductores en [opendmr-languages](https://github.com/va3bpf/opendmr-languages):
+descárgalo (Code → Download ZIP) y descomprímelo. En el OpenDMR CPS, conecta el radio, abre la página «Idioma de la interfaz», haz clic en «Elegir carpeta» y selecciona su
+carpeta `languages`; marca los idiomas que quieras y haz clic en «Escribir en el radio» (el chino con su fuente tarda unos 2 minutos). Después selecciónalo en «Opciones → Language» del radio.
+Incluso si usas la interfaz en inglés, merece la pena escribir el chino: los caracteres chinos de los nombres de canales y contactos necesitan su fuente.
 
-En Windows:
+---
+
+## 6. Actualización
+
+Con OpenDMR en funcionamiento, para instalar una versión nueva no hace falta apagar el radio ni acertar con el momento del arranque: deja el cable conectado y el radio encendido con normalidad, y ejecuta:
+
 ```powershell
 py tools\debug\fw_update.py opendmr.bin --port COM6
 ```
 
-En macOS / Linux:
-```bash
-python3 tools/debug/fw_update.py opendmr.bin --port /dev/cu.usbserial-xxxx
-```
+Solo se escriben los sectores modificados (unos 35 s si se reescriben todos), la pantalla del radio muestra el progreso y al terminar se reinicia. Los ajustes y el codeplug se conservan.
 
-Solo se sobreescribirán los sectores modificados (alrededor de 35 s si cambia por completo), la pantalla mostrará una barra de progreso y el radio se reiniciará automáticamente. Todos tus ajustes y el codeplug se conservan intactos.
+La velocidad del cable de programación se elige automáticamente (la más rápida que funcionó la última vez en este puerto). Si el cable es inestable, especifica una velocidad, por ejemplo `--baud 250000`; `--baud 115200` es la más lenta y la más fiable. `id_db.py write` y `tools/lang/lang_tool.py` aceptan el mismo `--baud`.
 
-Si vienes de la versión 0.7.0 o anterior: los idiomas y las fuentes tienen un formato nuevo, así que tras la
-actualización la interfaz queda en inglés y los nombres en chino no se ven: escríbelos una vez con el CPS (sección 5,
-Idiomas de la interfaz). Haz lo mismo cuando una versión cambie un idioma; lo que el radio ya tiene igual no se
-vuelve a escribir.
+Si actualizas desde la versión 0.7.0 o anterior, los idiomas y las fuentes tienen un formato nuevo: tras la actualización la interfaz aparece en inglés y no se muestran los nombres en chino. Escríbelos una vez con el CPS siguiendo «Idioma de la interfaz» en la sección 5;
+lo mismo cuando cambie un idioma en versiones posteriores: lo que el radio ya tiene igual no se vuelve a escribir.
 
-Si por alguna razón `fw_update.py` fallara o el equipo no arrancase, simplemente vuelve a escribir `opendmr.bin` siguiendo el procedimiento de la sección 3 (con el radio apagado y encendiéndolo en los primeros 30 segundos).
+Si `fw_update.py` falla y el radio no arranca, vuelve a escribir `opendmr.bin` con el método de la sección 3 (radio apagado y handshake al encendido).
 
 ---
 
-## 7. Volver al firmware de fábrica
+## 7. Volver al firmware original
 
-Para regresar al estado original, restaura la copia de seguridad **de este radio** (radio apagado, ejecutar comando, encender en 30 s):
+Vuelve a escribir la copia de seguridad **de este radio** (radio apagado, ejecuta el comando y enciéndelo en 30 s):
 
 ```powershell
 py -u tools\backup\dm32_dump.py COM6 program backup\program-1.bin --write
 py -u tools\backup\dm32_dump.py COM6 data    backup\data-1.bin --write
 ```
 
-El parámetro `--write` únicamente escribe los sectores que presenten diferencias. Una vez restaurados ambos chips, el radio quedará exactamente como estaba en el momento del respaldo (firmware original, codeplug, avisos de voz y calibración de fábrica).
+`--write` solo modifica los sectores que difieren. Tras escribir ambas memorias, el radio queda exactamente igual que cuando se hizo la copia (firmware original, codeplug, voz y calibración).
 
-Si únicamente deseas volver al firmware de fábrica manteniendo intacta la memoria de datos: mantén pulsadas las teclas **PTT + SK1** al encender el equipo (modo de actualización oficial de fábrica) y carga el firmware oficial utilizando la herramienta de actualización del CPS original de Baofeng.
-
-Ten presente que lo que OpenDMR haya escrito en la memoria de datos (fuentes, ajustes, codeplug) permanecerá allí y podría haber sobreescrito información del firmware original. Para una restauración 100% limpia y fidedigna, escribe siempre de vuelta el respaldo de la memoria de datos (`data`).
+Si solo quieres volver al firmware original y conservar la memoria flash de datos: mantén pulsadas **PTT + SK1** al encender el radio para entrar en el modo de actualización original y escribe el firmware original con el Firmware loader del CPS original. Lo que OpenDMR haya escrito en la memoria flash de datos (fuente china, codeplug, ajustes) sigue ahí, y es posible que se hayan sobrescrito datos que usa el firmware original: para una restauración completa, vuelve a escribir la copia de la memoria flash de datos.
 
 ---
 
-## 8. Solución de problemas
+## 8. Preguntas frecuentes
 
-**No ocurre nada tras el mensaje `switch the radio on now`, o aparece un error**
+**No ocurre nada después de `switch the radio on now` o aparece un error**
 
-- Comienza siempre con el radio **apagado**, enciéndelo justo tras aparecer el mensaje y no presiones ninguna tecla.
-- Si un radio con OpenDMR no se apaga girando la perilla, **retira la batería un instante** y vuelve a colocarla.
-- Revisa el número de puerto COM y comprueba que el conector del cable esté insertado hasta el fondo.
-- Prueba con un cable con chip FTDI (los cables CH340 a veces son sensibles a los tiempos de respuesta del puerto serie).
-- Puedes ejecutar `py -u tools\backup\dm32_dump.py COM6 program --speedtest` para verificar la velocidad soportada por tu cable; si hay inestabilidad, añade `--baud 115200` (más lento pero más estable).
+- El radio debe estar **apagado** al empezar; enciéndelo cuando aparezca el mensaje y no pulses ninguna tecla al arrancar.
+- Si un radio con OpenDMR no se apaga con la perilla, **retira la batería** y vuelve a colocarla.
+- Comprueba el número de puerto COM y que el conector esté introducido hasta el fondo.
+- Prueba con otro cable de chip distinto (los cables CH340 son más exigentes con el momento del arranque; los cables FTDI son más estables).
+- `py -u tools\backup\dm32_dump.py COM6 program --speedtest` sirve para ver la velocidad que alcanza ese cable; si es inestable, añade `--baud 115200` (más lento, pero más fiable).
 
-**Una escritura fue interrumpida accidentalmente**
+**La escritura se interrumpe a mitad de proceso**
 
-No te preocupes: vuelve a ejecutar el mismo comando. Solo se escribirán los sectores faltantes o diferentes. El bootloader reside en la memoria ROM del chip, de modo que una memoria de programa a medio escribir siempre puede volver a flashearse.
+No pasa nada. Vuelve a ejecutar la misma orden: solo se escriben los sectores diferentes; los ya escritos no se repiten. El bootloader está grabado en el chip, así que una memoria flash de programa dañada siempre se puede volver a escribir.
 
-**Los textos en caracteres chinos se ven como cajas vacías o no aparecen**
+**El chino aparece como cuadrados o en blanco**
 
-El chino y su fuente faltan o están incompletos: escríbelos con el CPS (sección 5, Idiomas de la interfaz; la fuente `cjk.bin` va con el chino). Los textos que se ven como "??" tienen la misma causa.
+Falta la fuente china o no se ha escrito por completo: escríbela con el CPS siguiendo «Idioma de la interfaz» en la sección 5 (la fuente china `cjk.bin` se escribe junto con el chino). Si el texto de la interfaz aparece como «??»,
+la causa es la misma.
 
-**Cómo comprobar la versión instalada**
+**El número de versión en la pantalla tras la actualización**
 
-Menú principal → Info firmware: la primera línea indica la versión (commit de git), seguida de la fecha y hora de compilación.
+Menú principal → Información del firmware: la primera línea muestra la versión (commit de git) y la hora de compilación.
 
-**Cuánto tiempo conservar la copia de seguridad**
+**Cuánto tiempo hay que conservar la copia de seguridad**
 
-Para siempre. Los valores de calibración fueron ajustados individualmente para tu equipo en los laboratorios de fábrica: sin ellos, la potencia de salida y la sensibilidad de recepción perderán su precisión.
+Para siempre. Los datos de calibración de la copia se midieron en la fábrica cuando se fabricó este radio; sin ellos, la potencia de transmisión y la sensibilidad de recepción dejan de ser exactas.
