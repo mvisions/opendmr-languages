@@ -299,6 +299,7 @@
     "TEXT_UI_LONGITUDE": "经度",
     "TEXT_UI_NO_FIX": "无定位",
     "TEXT_UI_SATS": "卫星",
+    "TEXT_UI_GRID": "网格",
     "TEXT_UI_IN_PASS": "过境中",
     "TEXT_UI_TIME_LEFT": "还剩",
     "TEXT_UI_TIME_TO": "还有",
